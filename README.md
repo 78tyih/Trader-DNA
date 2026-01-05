@@ -1,8 +1,3 @@
-针对您在 GitHub 上托管的 **Trader DNA** 项目，一份专业的 `README.md` 不仅能展示项目的技术深度，更能体现其作为**机构级诊断工具**的业务价值。
-
-以下是为您撰写的完整 `README.md` 模板，包含了项目背景、核心算法、技术栈及部署指南：
-
----
 
 # 🧬 Trader DNA Assessment System (德湃交易员 DNA 性格能力评估系统)
 
