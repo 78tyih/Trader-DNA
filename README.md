@@ -81,30 +81,5 @@ node server.js
 
 ---
 
-**建议下一步操作：**
-您可以直接将此内容保存为 GitHub 仓库根目录下的 `README.md`。您是否需要我为您撰写一份关于如何向 Github **提交代码 (Commit & Push)** 的简单指南？
-
-快速开始 (Quick Start)
-1. 克隆仓库
-Bash  巴什
-
-git clone https://github.com/YourUsername/Trader-DNA.git
-cd Trader-DNA
-2. 后端部署 (Server)
-Bash  巴什
-
-cd server
-npm install
-node server.js
-确保本地已安装 Chrome (Puppeteer 依赖)
-
-3. 前端访问
-直接在浏览器中打开 sample.html 即可访问首页诊断中枢。
-
-安全与声明
-加密保护：用户信息采用 AES-256 标准加密逻辑。
-
-申明：本评估结果仅供职业教育参考，不构成任何投资建议。
-
 © 2026 Deltapex Trading | Institutional Grade Assessment System
 © 2026 Deltapex Trading | 机构评级评估系统
