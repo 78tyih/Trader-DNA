@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deltapex | 您的交易 DNA 诊断报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --depai-red: #ef4444;
+            --depai-gold: #D4AF37;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0c10 0%, #1a1c24 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .report-line {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInLine 0.5s forwards;
+        }
+
+        @keyframes fadeInLine {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .typing-cursor::after {
+            content: '▋';
+            animation: blink 1s infinite;
+            color: var(--depai-gold);
+        }
+
+        @keyframes blink {
+
+            0%,
+            50% {
+                opacity: 1;
+            }
+
+            51%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .pain-point {
+            border-left: 3px solid var(--depai-red);
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.1), transparent);
+        }
+
+        .cta-pulse {
+            animation: ctaPulse 2s infinite;
+        }
+
+        @keyframes ctaPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(239, 68, 68, 0.8);
+            }
+        }
+
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        #plexus-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.15;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <canvas id="plexus-canvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 bg-black/40 backdrop-blur-md border-b border-white/5 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center font-bold text-xl">D</div>
+                <div class="flex items-baseline">
+                    <span class="font-bold tracking-tighter text-2xl uppercase">Deltapex</span>
+                    <span class="ml-2 text-white/40 font-light text-xl uppercase">Trading</span>
+                </div>
+            </div>
+            <div
+                class="text-[10px] font-bold tracking-widest text-red-500 border border-red-500/30 px-3 py-1 rounded-full uppercase">
+                Diagnostic Report
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="relative z-10 pt-28 pb-20 px-4 md:px-6">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- 顶部画像卡片 -->
+            <div class="glass-card rounded-3xl p-8 mb-8 text-center">
+                <div
+                    class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-500 to-red-700 rounded-full mb-6 shadow-lg shadow-red-500/30">
+                    <i class="fa-solid fa-dna text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold mb-2" id="persona-title">加载中...</h1>
+                <p class="text-white/50 text-sm mb-4" id="persona-subtitle">正在解析您的交易 DNA</p>
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-red-500/10 rounded-full border border-red-500/30">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    <span class="text-red-400 text-sm font-medium" id="persona-tag">诊断完成</span>
+                </div>
+            </div>
+
+            <!-- 五维雷达图 -->
+            <div class="glass-card rounded-3xl p-6 mb-8">
+                <h2 class="text-lg font-bold text-white/80 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-radar text-[#D4AF37]"></i> 五维能力模型
+                </h2>
+                <div id="radar-chart" style="width: 100%; height: 350px;"></div>
+                <div class="grid grid-cols-5 gap-2 mt-4 text-center text-xs">
+                    <div><span class="font-bold text-red-400" id="score-R">0</span><br><span
+                            class="text-white/40">风险(R)</span></div>
+                    <div><span class="font-bold text-blue-400" id="score-E">0</span><br><span
+                            class="text-white/40">执行(E)</span></div>
+                    <div><span class="font-bold text-green-400" id="score-L">0</span><br><span
+                            class="text-white/40">逻辑(L)</span></div>
+                    <div><span class="font-bold text-amber-400" id="score-F">0</span><br><span
+                            class="text-white/40">专注(F)</span></div>
+                    <div><span class="font-bold text-orange-400" id="score-A">0</span><br><span
+                            class="text-white/40">心态(A)</span></div>
+                </div>
+            </div>
+
+            <!-- AI 流式诊断报告 -->
+            <div class="glass-card rounded-3xl p-6 mb-8">
+                <h2 class="text-lg font-bold text-white/80 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-robot text-[#D4AF37]"></i> AI 深度诊断
+                </h2>
+                <div id="ai-report" class="text-white/70 leading-relaxed space-y-3 min-h-[150px]">
+                    <p class="typing-cursor">正在连接德湃 AI 诊断引擎...</p>
+                </div>
+            </div>
+
+            <!-- 痛点连招 -->
+            <div class="glass-card rounded-3xl p-6 mb-8">
+                <h2 class="text-lg font-bold text-white/80 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-500"></i> 系统致命漏洞
+                </h2>
+                <div id="pain-points" class="space-y-3">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <!-- 动态 CTA 按钮 -->
+            <div class="text-center">
+                <button id="cta-button" onclick="handleCTA()"
+                    class="cta-pulse bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold px-10 py-4 rounded-xl text-lg transition-all active:scale-95">
+                    <i class="fa-brands fa-weixin mr-2"></i>领取完整诊断报告
+                </button>
+                <p class="text-white/30 text-xs mt-4">添加德湃助理 Sera，发送"报告"即可获取 PDF 诊断</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 留资弹窗 -->
+    <div id="lead-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-8 max-w-md w-full text-center border border-red-500/20">
+            <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-lock text-2xl text-red-400"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">解锁深度诊断建议</h3>
+            <p class="text-white/50 text-sm mb-6">添加德湃官方助理 Sera，获取针对您画像的专属优化方案</p>
+            <a href="https://work.weixin.qq.com/ca/cawcde75d99eb3fce4" target="_blank"
+                class="block w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl mb-4 transition-all">
+                <i class="fa-brands fa-weixin mr-2"></i>添加德湃助理 Sera
+            </a>
+            <button onclick="closeModal()" class="text-white/40 text-sm hover:text-white/60">稍后再说</button>
+        </div>
+    </div>
+
+    <script>
+        // ============== 画像数据配置 ==============
+        const PERSONA_DATA = {
+            "无情交易机器": {
+                subtitle: "近量化级选手 | R-E 双高",
+                report: [
+                    "【系统诊断】您的交易 DNA 展现出极强的系统一致性和执行纪律。",
+                    "您具备职业交易员的核心素质：冷静、理性、高执行力。",
+                    "⚠️ 当前瓶颈：资金规模限制了您的策略发挥空间。",
+                    "建议：申请德湃实盘考试资格，解锁更大资金池操作权限。"
+                ],
+                painPoints: [
+                    "策略有效但资金规模受限，无法最大化收益",
+                    "缺乏机构级风控工具支持",
+                    "市场波动时难以快速调动足够流动性"
+                ],
+                ctaText: "申请德湃实盘考试名额",
+                ctaStyle: "bg-gradient-to-r from-amber-600 to-amber-500"
+            },
+            "交易理论大师": {
+                subtitle: "理论王者 | 实战青铜",
+                report: [
+                    "【系统诊断】您拥有深厚的市场认知和逻辑分析能力。",
+                    "然而，诊断发现您存在严重的「知行不合一」症状。",
+                    "⚠️ 核心问题：理论完美，但下单时的执行胆怯正在吞噬您的利润。",
+                    "您的手指在扣动扳机时总是犹豫，错过最佳入场点。"
+                ],
+                painPoints: [
+                    "看对方向却不敢重仓，错失大行情",
+                    "复盘时后悔，实盘时恐惧，陷入恶性循环",
+                    "理论和实战之间存在难以逾越的心理鸿沟"
+                ],
+                ctaText: "获取知行合一强化训练方案",
+                ctaStyle: "bg-gradient-to-r from-blue-600 to-blue-500"
+            },
+            "多巴胺枪手": {
+                subtitle: "⚠️ 爆仓预警 | 情绪失控",
+                report: [
+                    "【紧急预警】您的交易 DNA 检测到高风险特征！",
+                    "🔴 诊断结论：多巴胺驱动型交易者，情绪波动大于理性判断。",
+                    "您追求交易带来的刺激感，而非稳定收益。",
+                    "历史数据显示，此类画像在 6 个月内爆仓概率高达 78%。"
+                ],
+                painPoints: [
+                    "频繁交易，手续费吞噬利润",
+                    "止损形同虚设，抗单成瘾",
+                    "情绪主导决策，理性完全失控"
+                ],
+                ctaText: "⚠️ 立即领取风控强制止损手册",
+                ctaStyle: "bg-gradient-to-r from-red-700 to-red-600 cta-pulse"
+            },
+            "无效努力老黄牛": {
+                subtitle: "努力型 | 效率低下",
+                report: [
+                    "【系统诊断】您是一位勤奋的交易者，但努力方向存在偏差。",
+                    "您花费大量时间复盘，却始终无法看清市场底层逻辑。",
+                    "⚠️ 核心问题：缺乏结构化思维，复盘效率极低。",
+                    "您需要的不是更多的努力，而是一套正确的方法论。"
+                ],
+                painPoints: [
+                    "每天复盘 3 小时，但账户依然亏损",
+                    "无法识别机构资金流向，被庄家反复收割",
+                    "交易系统碎片化，缺乏闭环逻辑"
+                ],
+                ctaText: "获取结构化复盘效率指南",
+                ctaStyle: "bg-gradient-to-r from-green-600 to-green-500"
+            },
+            "交易小白·潜力股": {
+                subtitle: "新手画像 | 潜力待开发",
+                report: [
+                    "【系统诊断】您是一张纯净的白纸，这是最好的起点。",
+                    "没有错误的肌肉记忆，没有需要纠正的坏习惯。",
+                    "✅ 优势：可塑性极强，适合从零搭建职业级交易系统。",
+                    "建议：跟随德湃职业路径图，避开 90% 的新手陷阱。"
+                ],
+                painPoints: [
+                    "缺乏系统化学习路径，容易走弯路",
+                    "信息过载，难以分辨有效策略",
+                    "没有导师指引，试错成本极高"
+                ],
+                ctaText: "领取新手职业路径图",
+                ctaStyle: "bg-gradient-to-r from-purple-600 to-purple-500"
+            }
+        };
+
+        // ============== 全局变量 ==============
+        let currentData = {
+            scores: { R: 50, E: 50, L: 50, F: 50 },
+            persona: "交易小白·潜力股",
+            wechat: ""
+        };
+
+        // ============== 初始化 ==============
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            initRadarChart();
+            startAIReport();
+            renderPainPoints();
+            updateCTA();
+            pollReportStatus(); // 启动轮询
+        });
+
+        // ============== 读取 localStorage 数据 ==============
+        function loadData() {
+            const stored = localStorage.getItem('traderDNA_result');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                currentData.scores = parsed.normalized || parsed.scores || currentData.scores;
+                currentData.persona = parsed.persona || currentData.persona;
+                currentData.wechat = parsed.wechat || "";
+            }
+
+            // 更新顶部卡片
+            const pData = PERSONA_DATA[currentData.persona] || PERSONA_DATA["交易小白·潜力股"];
+            document.getElementById('persona-title').textContent = currentData.persona;
+            document.getElementById('persona-subtitle').textContent = pData.subtitle;
+
+            // 更新分数显示
+            const { R, E, L, F } = currentData.scores;
+            const A = Math.round((R + E) / 2);
+            document.getElementById('score-R').textContent = Math.round(R);
+            document.getElementById('score-E').textContent = Math.round(E);
+            document.getElementById('score-L').textContent = Math.round(L);
+            document.getElementById('score-F').textContent = Math.round(F);
+            document.getElementById('score-A').textContent = A;
+        }
+
+        // ============== 初始化雷达图 ==============
+        function initRadarChart() {
+            const chartDom = document.getElementById('radar-chart');
+            const myChart = echarts.init(chartDom);
+            const { R, E, L, F } = currentData.scores;
+            const A = (R + E) / 2;
+
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    borderColor: '#D4AF37',
+                    textStyle: { color: '#fff', fontSize: 12 },
+                    formatter: (params) => {
+                        const dims = ['风险管理(R)', '执行纪律(E)', '逻辑深度(L)', '专注反思(F)', '心态韧性(A)'];
+                        let html = `<div style="font-weight:bold;color:#D4AF37;margin-bottom:8px;">能力详情</div>`;
+                        params.value.forEach((v, i) => {
+                            html += `<div>${dims[i]}: <span style="font-weight:bold;color:#ef4444;">${Math.round(v)}%</span></div>`;
+                        });
+                        return html;
+                    }
+                },
+                radar: {
+                    indicator: [
+                        { name: '风险(R)', max: 100 },
+                        { name: '执行(E)', max: 100 },
+                        { name: '逻辑(L)', max: 100 },
+                        { name: '专注(F)', max: 100 },
+                        { name: '心态(A)', max: 100 }
+                    ],
+                    shape: 'polygon',
+                    radius: '65%',
+                    axisName: { color: 'rgba(212,175,55,0.8)', fontWeight: 'bold', fontSize: 11 },
+                    splitLine: { lineStyle: { color: 'rgba(212,175,55,0.2)' } },
+                    splitArea: { show: false },
+                    axisLine: { lineStyle: { color: 'rgba(212,175,55,0.3)' } }
+                },
+                series: [{
+                    type: 'radar',
+                    data: [{
+                        value: [R, E, L, F, A],
+                        name: '能力模型',
+                        symbol: 'circle',
+                        symbolSize: 8,
+                        itemStyle: { color: '#D4AF37' },
+                        lineStyle: { width: 3, color: '#D4AF37' },
+                        areaStyle: {
+                            color: new echarts.graphic.RadialGradient(0.5, 0.5, 1, [
+                                { offset: 0, color: 'rgba(239,68,68,0.3)' },
+                                { offset: 1, color: 'rgba(212,175,55,0.5)' }
+                            ])
+                        }
+                    }]
+                }]
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        // ============== AI 流式报告 ==============
+        function startAIReport() {
+            const container = document.getElementById('ai-report');
+            const pData = PERSONA_DATA[currentData.persona] || PERSONA_DATA["交易小白·潜力股"];
+            const lines = pData.report;
+
+            container.innerHTML = '';
+            let lineIndex = 0;
+
+            function typeLine() {
+                if (lineIndex >= lines.length) return;
+
+                const p = document.createElement('p');
+                p.className = 'report-line';
+                p.style.animationDelay = `${lineIndex * 0.1}s`;
+
+                // 高亮处理
+                let text = lines[lineIndex];
+                if (text.includes('⚠️') || text.includes('🔴')) {
+                    p.classList.add('text-red-400');
+                } else if (text.includes('✅')) {
+                    p.classList.add('text-green-400');
+                }
+
+                container.appendChild(p);
+
+                // 打字机效果
+                let charIndex = 0;
+                function typeChar() {
+                    if (charIndex < text.length) {
+                        p.textContent = text.substring(0, charIndex + 1);
+                        charIndex++;
+                        setTimeout(typeChar, 30);
+                    } else {
+                        lineIndex++;
+                        setTimeout(typeLine, 500);
+                    }
+                }
+                typeChar();
+            }
+
+            setTimeout(typeLine, 800);
+        }
+
+        // ============== 渲染痛点 ==============
+        function renderPainPoints() {
+            const container = document.getElementById('pain-points');
+            const pData = PERSONA_DATA[currentData.persona] || PERSONA_DATA["交易小白·潜力股"];
+
+            container.innerHTML = pData.painPoints.map((point, i) => `
+                <div class="pain-point p-4 rounded-lg" style="animation-delay: ${i * 0.2}s">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 bg-red-500/20 rounded-full flex items-center justify-center text-red-400 text-xs font-bold shrink-0">${i + 1}</span>
+                        <p class="text-white/70 text-sm">${point}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============== 更新 CTA 按钮 ==============
+        function updateCTA() {
+            const btn = document.getElementById('cta-button');
+            const pData = PERSONA_DATA[currentData.persona] || PERSONA_DATA["交易小白·潜力股"];
+
+            btn.innerHTML = `<i class="fa-brands fa-weixin mr-2"></i>${pData.ctaText}`;
+            btn.className = `${pData.ctaStyle} text-white font-bold px-10 py-4 rounded-xl text-lg transition-all active:scale-95`;
+        }
+
+        // ============== 轮询报告状态 ==============
+        let pdfDownloadUrl = null;
+
+        function pollReportStatus() {
+            const reportId = localStorage.getItem('traderDNA_reportId');
+            if (!reportId) return;
+
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`http://localhost:3000/api/report-status/${reportId}`);
+                    const data = await response.json();
+
+                    if (data.pdfGenerated && data.downloadUrl) {
+                        pdfDownloadUrl = data.downloadUrl;
+                        clearInterval(pollInterval);
+                        console.log('✅ PDF 报告已生成:', pdfDownloadUrl);
+
+                        // 更新 CTA 按钮状态提示
+                        const btn = document.getElementById('cta-button');
+                        const originalText = btn.innerHTML;
+                        btn.innerHTML = originalText.replace('领取完整诊断报告', '下载完整诊断报告');
+
+                        // 可选：显示一个小提示
+                        const tag = document.getElementById('persona-tag');
+                        tag.textContent = "报告已就绪";
+                        tag.classList.add("text-green-500");
+                    }
+                } catch (error) {
+                    console.log('⏳ 等待报告生成中...');
+                }
+            }, 2000); // 每2秒轮询一次
+        }
+
+        // ============== CTA 点击处理 ==============
+        function handleCTA() {
+            if (pdfDownloadUrl) {
+                // PDF 已就绪，直接下载
+                window.open(pdfDownloadUrl, '_blank');
+            } else if (currentData.wechat && currentData.wechat.length > 2) {
+                // 已有微信号但PDF未就绪，跳转加好友
+                window.open('https://work.weixin.qq.com/ca/cawcde75d99eb3fce4', '_blank');
+            } else {
+                // 显示留资弹窗
+                document.getElementById('lead-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('lead-modal').classList.add('hidden');
+        }
+
+        // ============== 神经网络背景 ==============
+        const canvas = document.getElementById('plexus-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initPlexus() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3
+                });
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444'; ctx.fill();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        ctx.strokeStyle = `rgba(239,68,68,${0.1 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(render);
+        }
+
+        window.addEventListener('resize', initPlexus);
+        initPlexus();
+        render();
+    </script>
+</body>
+
+</html>
